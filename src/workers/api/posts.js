@@ -1,6 +1,7 @@
 import { jsonResponse, errorResponse, slugify, truncate, estimateReadingTime } from '../lib/utils.js';
 import { createRelease, getImageUrl } from '../lib/releases.js';
 import { encrypt, decrypt } from '../lib/crypto.js';
+import { deleteFromSocialPlatform } from '../lib/social-delete.js';
 
 export async function handleGetPosts(request, env) {
   const { results } = await env.DB.prepare(
@@ -140,11 +141,23 @@ export async function handleDeletePost(request, env, slug) {
   const post = await env.DB.prepare('SELECT * FROM posts WHERE slug = ?').bind(slug).first();
   if (!post) return errorResponse('Post not found', 404);
 
+  const { results: shares } = await env.DB.prepare(
+    "SELECT * FROM social_shares WHERE post_slug = ? AND status = 'published'"
+  ).bind(slug).all();
+
+  const deleteResults = await Promise.allSettled(
+    shares.map(s => deleteFromSocialPlatform(s.platform, s.platform_post_id, env)
+    .then(() => env.DB.prepare(
+      "UPDATE social_shares SET status='deleted' WHERE id=?"
+    ).bind(s.id).run()))
+  );
+
   await env.DB.prepare(
     'INSERT INTO post_deletions (slug, reason, last_release_id) VALUES (?, ?, ?)'
   ).bind(slug, 'User deleted', post.current_release_id).run();
 
-  await env.DB.prepare('DELETE FROM posts WHERE slug = ?').bind(slug).run();
+  await env.DB.prepare("UPDATE posts SET status='deleted', updated_at=CURRENT_TIMESTAMP WHERE slug=?").bind(slug).run();
 
-  return jsonResponse({ deleted: true, slug });
+  const failed = deleteResults.filter(r => r.status === 'rejected');
+  return jsonResponse({ deleted: true, slug, socialDeleted: shares.length - failed.length, socialFailed: failed.length });
 }

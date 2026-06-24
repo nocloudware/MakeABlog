@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS social_shares (
     platform          TEXT NOT NULL,
     platform_post_id  TEXT,
     platform_post_url TEXT,
+    atproto_uri       TEXT,
     status            TEXT DEFAULT 'published',
     error_msg         TEXT,
     shared_at         DATETIME DEFAULT CURRENT_TIMESTAMP,

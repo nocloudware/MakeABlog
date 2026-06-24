@@ -2,9 +2,12 @@ import { jsonResponse, errorResponse } from '../lib/utils.js';
 import { handleGetPosts, handleGetPost, handleCreatePost, handleUpdatePost, handleDeletePost } from './posts.js';
 import { handleUploadImage } from './media.js';
 import { handleSocialConnect, handleSocialStatus, handleSocialDisconnect } from './social-auth.js';
-import { handlePublish, handleUnpublish } from './publish.js';
+import { handlePublish, handleUnpublish, handleDeleteSocialPost } from './publish.js';
 import { handleGetSchedules, handleCreateSchedule, handleDeleteSchedule } from './schedule.js';
 import { handleGetHashtags, handleUpdateHashtags } from './hashtags.js';
+import { handleGetStats } from './stats.js';
+import { handleGetDashboard } from './dashboard.js';
+import renderer from '../renderer/index.js';
 
 function parsePath(url) {
   const path = new URL(url).pathname;
@@ -16,11 +19,10 @@ export default {
     const segments = parsePath(request.url);
     const method = request.method;
 
-    if (method === 'GET' && segments.length === 0) {
-      return jsonResponse({ status: 'ok', service: 'MakeABlog API' });
-    }
-
     if (segments[0] === 'api') {
+      if (method === 'GET' && segments.length === 1) {
+        return jsonResponse({ status: 'ok', service: 'MakeABlog API' });
+      }
       if (segments[1] === 'posts' && segments.length === 2) {
         if (method === 'GET') return handleGetPosts(request, env);
         if (method === 'POST') return handleCreatePost(request, env);
@@ -35,6 +37,9 @@ export default {
         return handleUploadImage(request, env);
       }
       if (segments[1] === 'publish' && method === 'POST') return handlePublish(request, env);
+      if (segments[1] === 'publish' && segments[2] && segments[3] && method === 'DELETE') {
+        return handleDeleteSocialPost(request, env, segments[2], segments[3]);
+      }
       if (segments[1] === 'publish' && method === 'DELETE') return handleUnpublish(request, env);
       if (segments[1] === 'schedule' && segments.length === 2) {
         if (method === 'GET') return handleGetSchedules(request, env);
@@ -64,8 +69,14 @@ export default {
         for (const r of results) settings[r.key] = r.value;
         return jsonResponse({ settings });
       }
+      if (segments[1] === 'stats' && segments[2] && method === 'GET') {
+        return handleGetStats(request, env, segments[2]);
+      }
+      if (segments[1] === 'dashboard' && method === 'GET') {
+        return handleGetDashboard(request, env);
+      }
     }
 
-    return errorResponse('Not found', 404);
+    return renderer.fetch(request, env, ctx);
   }
 };

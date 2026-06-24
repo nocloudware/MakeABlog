@@ -37,6 +37,12 @@ export async function deleteBlueskyPost(uri, env) {
   return true;
 }
 
+export async function deleteFromSocialPlatform(platform, postId, env) {
+  if (platform === 'twitter') return deleteTwitterPost(postId, env);
+  if (platform === 'bluesky') return deleteBlueskyPost(postId, env);
+  throw new Error(`Unknown platform: ${platform}`);
+}
+
 export async function deleteTwitterPost(postId, env) {
   const url = `https://api.twitter.com/2/tweets/${postId}`;
   const auth = await (await import('./twitter.js')).buildOAuth1Header('DELETE', url, env);

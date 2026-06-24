@@ -1,4 +1,4 @@
-import { jsonResponse, errorResponse, RateLimitError } from '../lib/utils.js';
+import { jsonResponse, errorResponse, RateLimitError, verifySession } from '../lib/utils.js';
 import { decrypt } from '../lib/crypto.js';
 import { publishToBluesky } from '../lib/bluesky.js';
 import { publishToTwitter } from '../lib/twitter.js';
@@ -41,9 +41,11 @@ export async function handlePublish(request, env) {
         );
       }
 
+      const platformPostUrl = platform === 'bluesky' ? result.id : `https://x.com/i/web/status/${result.id}`;
+      const atprotoUri = platform === 'bluesky' ? result.id : null;
       await env.DB.prepare(
-        'INSERT INTO social_shares (post_slug, platform, platform_post_id, status) VALUES (?, ?, ?, ?)'
-      ).bind(slug, platform, result.id, 'published').run();
+        'INSERT INTO social_shares (post_slug, platform, platform_post_id, platform_post_url, atproto_uri, status) VALUES (?, ?, ?, ?, ?, ?)'
+      ).bind(slug, platform, result.id, platformPostUrl, atprotoUri, 'published').run();
 
       results.push({ platform, id: result.id });
     } catch (err) {
@@ -56,6 +58,24 @@ export async function handlePublish(request, env) {
   }
 
   return jsonResponse({ published: results, errors });
+}
+
+export async function handleDeleteSocialPost(request, env, platform, postId) {
+  const isAuthor = await verifySession(request, env);
+  if (!isAuthor) return errorResponse('Unauthorized', 401);
+
+  const { deleteFromSocialPlatform } = await import('../lib/social-delete.js');
+  try {
+    await deleteFromSocialPlatform(platform, postId, env);
+  } catch (err) {
+    return errorResponse(`Failed to delete from ${platform}: ${err.message}`, 500);
+  }
+
+  await env.DB.prepare(
+    "UPDATE social_shares SET status='deleted' WHERE platform_post_id=? AND platform=?"
+  ).bind(postId, platform).run();
+
+  return jsonResponse({ deleted: true, platform, postId });
 }
 
 export async function handleUnpublish(request, env) {

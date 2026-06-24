@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artículo</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1rem; line-height: 1.7; color: #1a1a1a; }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.5rem; margin-top: 2rem; }
+    h3 { font-size: 1.25rem; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    a { color: #0066cc; }
+    code { background: #f4f4f4; padding: 0.2em 0.4em; border-radius: 3px; }
+    ul { padding-left: 1.5rem; }
+    .meta { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+  </style>
+</head>
+<body>
+  <article id="article">
+    <p>Cargando...</p>
+  </article>
+  <script>
+    const slug = location.pathname.replace('/post/', '');
+    fetch('/api/posts/' + slug)
+      .then(r => r.json())
+      .then(data => {
+        if (data.post) {
+          document.title = data.post.title;
+          document.getElementById('article').innerHTML =
+            '<h1>' + data.post.title + '</h1>' +
+            '<div class="meta">' + (data.post.excerpt || '') + '</div>' +
+            '<p>Contenido cargado desde GitHub...</p>';
+        }
+      });
+  </script>
+</body>
+</html>

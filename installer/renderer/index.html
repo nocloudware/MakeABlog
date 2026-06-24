@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MakeABlog Installer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a1a; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .container { max-width: 600px; width: 100%; padding: 2rem; }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.25rem; color: #888; margin-bottom: 2rem; }
+    .card { background: #2a2a2a; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; cursor: pointer; transition: background 0.2s; }
+    .card:hover { background: #333; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .card p { color: #888; font-size: 0.9rem; }
+    .card .time { color: #0066cc; font-size: 0.85rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MakeABlog</h1>
+    <h2>Tu imprenta digital autónoma</h2>
+    <p style="margin-bottom: 2rem; color: #888;">¿Tenés cuentas de GitHub y Cloudflare?</p>
+    <div class="card" onclick="location.href='carril-b2.html'">
+      <h3>✅ Ya tengo cuentas</h3>
+      <p>Pegar tokens y desplegar en 2 minutos</p>
+      <div class="time">~2 minutos</div>
+    </div>
+    <div class="card" onclick="location.href='carril-b1.html'">
+      <h3>🔧 Las creo yo</h3>
+      <p>Guía paso a paso para crear cuentas</p>
+      <div class="time">~15 minutos</div>
+    </div>
+    <div class="card" onclick="location.href='carril-a.html'">
+      <h3>🚀 Hazlo por mí</h3>
+      <p>Crear todo automáticamente</p>
+      <div class="time">~5 minutos</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+name = "makeablog-blog"
+main = "src/workers/api/index.js"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "makeablog-db"
+database_id = ""
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+BASE_URL = ""
+BLOG_NAME = "Mi Blog Personal"
+BLOG_LANG = "es"

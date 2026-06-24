@@ -1,0 +1,39 @@
+export function slugify(text) {
+  return text
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 80);
+}
+
+export function truncate(str, max) {
+  if (!str || str.length <= max) return str;
+  return str.slice(0, max - 3) + '...';
+}
+
+export function estimateReadingTime(text) {
+  const words = text.trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
+export function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
+export function errorResponse(message, status = 400) {
+  return jsonResponse({ error: message }, status);
+}
+
+export class RateLimitError extends Error {
+  constructor(platform, retryAfter) {
+    super(`Rate limited by ${platform}`);
+    this.platform = platform;
+    this.retryAfter = retryAfter;
+  }
+}

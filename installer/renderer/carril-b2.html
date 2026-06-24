@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MakeABlog - Ya tengo cuentas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a1a; color: #fff; min-height: 100vh; padding: 2rem; }
+    .container { max-width: 500px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 1.5rem; }
+    label { display: block; margin-bottom: 0.5rem; color: #888; font-size: 0.9rem; }
+    input { width: 100%; padding: 0.75rem; border: 1px solid #333; border-radius: 4px; background: #2a2a2a; color: #fff; margin-bottom: 1rem; font-size: 1rem; }
+    input:focus { outline: none; border-color: #0066cc; }
+    .row { display: flex; gap: 0.5rem; align-items: flex-end; }
+    .row input { flex: 1; }
+    .row button { padding: 0.75rem 1rem; background: #333; color: #fff; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+    .row button:hover { background: #444; }
+    .row button.verified { background: #226633; }
+    .status { font-size: 0.8rem; color: #888; margin-bottom: 1rem; }
+    .deploy-btn { width: 100%; padding: 1rem; background: #0066cc; color: #fff; border: none; border-radius: 4px; font-size: 1.1rem; cursor: pointer; margin-top: 1rem; }
+    .deploy-btn:hover { background: #0052a3; }
+    .deploy-btn:disabled { background: #333; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✅ Ya tengo cuentas</h1>
+    <label>Token de GitHub</label>
+    <div class="row">
+      <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxxxxxx">
+      <button id="verifyGithub" onclick="verifyGithub()">Verificar</button>
+    </div>
+    <div class="status" id="githubStatus"></div>
+    <label>Token Cloudflare</label>
+    <div class="row">
+      <input type="password" id="cfToken" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+      <button id="verifyCf" onclick="verifyCf()">Verificar</button>
+    </div>
+    <div class="status" id="cfStatus"></div>
+    <label>Nombre del blog</label>
+    <input type="text" id="blogName" placeholder="Mi Blog Personal">
+    <label>Contraseña del editor</label>
+    <input type="password" id="password" placeholder="Se generará automáticamente">
+    <button class="deploy-btn" id="deployBtn" onclick="startDeploy()" disabled>Desplegar 🚀</button>
+  </div>
+  <script>
+    let githubVerified = false, cfVerified = false;
+    async function verifyGithub() {
+      const token = document.getElementById('githubToken').value;
+      try {
+        const result = await window.makeablog.verifyGithub(token);
+        githubVerified = true;
+        document.getElementById('githubStatus').textContent = '✅ ' + result.login;
+        document.getElementById('verifyGithub').classList.add('verified');
+        updateDeploy();
+      } catch (e) {
+        document.getElementById('githubStatus').textContent = '❌ ' + e.message;
+      }
+    }
+    async function verifyCf() {
+      const token = document.getElementById('cfToken').value;
+      try {
+        const result = await window.makeablog.verifyCloudflare(token);
+        cfVerified = true;
+        document.getElementById('cfStatus').textContent = '✅ Verificado';
+        document.getElementById('verifyCf').classList.add('verified');
+        updateDeploy();
+      } catch (e) {
+        document.getElementById('cfStatus').textContent = '❌ ' + e.message;
+      }
+    }
+    function updateDeploy() {
+      document.getElementById('deployBtn').disabled = !(githubVerified && cfVerified);
+    }
+    async function startDeploy() {
+      const config = {
+        githubToken: document.getElementById('githubToken').value,
+        cfToken: document.getElementById('cfToken').value,
+        blogName: document.getElementById('blogName').value,
+        password: document.getElementById('password').value
+      };
+      alert('Deploy iniciado...');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "makeablog",
+  "version": "1.0.0",
+  "description": "Tu imprenta digital autónoma",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "db:init": "wrangler d1 execute makeablog-db --file=schema.sql",
+    "db:create": "wrangler d1 create makeablog-db",
+    "test": "node tests/unit/run.js"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MakeABlog Editor</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1a1a1a">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; }
+    .toolbar { display: flex; gap: 0.5rem; padding: 0.75rem 1rem; background: #1a1a1a; color: #fff; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .toolbar button { background: #333; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+    .toolbar button:hover { background: #444; }
+    .toolbar button.primary { background: #0066cc; }
+    .toolbar button.primary:hover { background: #0052a3; }
+    .toolbar .spacer { flex: 1; }
+    .toolbar .status { font-size: 0.8rem; color: #888; }
+    .editor-container { display: grid; grid-template-columns: 1fr 1fr; height: calc(100vh - 56px); }
+    .editor-pane { padding: 1rem; border-right: 1px solid #ddd; }
+    .preview-pane { padding: 1rem; overflow-y: auto; background: #fff; }
+    textarea { width: 100%; height: 100%; border: none; resize: none; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.95rem; line-height: 1.6; outline: none; }
+    .preview-pane h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    .preview-pane h2 { font-size: 1.4rem; margin-top: 1.5rem; }
+    .preview-pane h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+    .preview-pane p { margin-bottom: 0.75rem; line-height: 1.7; }
+    .preview-pane ul { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .preview-pane a { color: #0066cc; }
+    .preview-pane code { background: #f4f4f4; padding: 0.15em 0.35em; border-radius: 3px; font-size: 0.9em; }
+    .preview-pane hr { border: none; border-top: 1px solid #ddd; margin: 1.5rem 0; }
+    .image-preview { max-width: 100%; margin-bottom: 1rem; border-radius: 8px; }
+    .title-input { width: 100%; font-size: 1.25rem; font-weight: 600; border: none; border-bottom: 2px solid #ddd; padding: 0.5rem 0; margin-bottom: 1rem; outline: none; }
+    .title-input:focus { border-color: #0066cc; }
+    @media (max-width: 768px) { .editor-container { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="btn-image" title="Agregar imagen">📷 Imagen</button>
+    <button id="btn-import" title="Importar Word">📄 Importar Word</button>
+    <button id="btn-preview" title="Vista previa">👁 Preview</button>
+    <span class="spacer"></span>
+    <span class="status" id="status">Listo</span>
+    <button id="btn-publish" class="primary" title="Publicar">🚀 Publicar</button>
+  </div>
+  <input type="file" id="file-image" accept="image/*" hidden>
+  <input type="file" id="file-word" accept=".docx" hidden>
+  <div class="editor-container">
+    <div class="editor-pane">
+      <input type="text" class="title-input" id="title" placeholder="Título del artículo...">
+      <textarea id="content" placeholder="Escribe tu artículo en Markdown..."></textarea>
+    </div>
+    <div class="preview-pane" id="preview"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="/assets/js/markdown.js"></script>
+  <script src="/assets/js/image.js"></script>
+  <script src="/assets/js/publisher.js"></script>
+  <script src="/assets/js/editor.js"></script>
+</body>
+</html>
